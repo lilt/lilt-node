@@ -33,11 +33,11 @@ IMAGE="openapitools/openapi-generator-cli:v${GEN_VERSION}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-# The spec is copied (and pre-processed if scripts/prepare-spec.py exists) into the
+# The spec is copied (and pre-processed by scripts/prepare-spec.sh) into the
 # work dir so the original is never touched.
 cp "$SPEC" "$WORK/spec.yaml"
-if [ -f scripts/prepare-spec.py ]; then
-  python3 scripts/prepare-spec.py "$WORK/spec.yaml"
+if [ -f scripts/prepare-spec.sh ]; then
+  scripts/prepare-spec.sh "$WORK/spec.yaml"
 fi
 
 # Config = checked-in options plus the version, which changes on every run.
