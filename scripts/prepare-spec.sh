@@ -10,7 +10,10 @@
 # Fix: replace such an inline oneOf with `type: object`, which the JavaScript client
 # generates as a plain Object that passes any JSON value through unchanged. The
 # property keeps its description and example.
-# oneOf made of $refs is left alone (the generator handles those).
+# Same for an inline anyOf (PUT /v2/webhooks/{id}: three alternative partial
+# objects): it is replaced by one object holding the union of the branches'
+# properties; the per-branch `required` lists are dropped, the server still validates.
+# oneOf/anyOf made of $refs is left alone (the generator handles those).
 set -euo pipefail
 
 SPEC="${1:?usage: $0 <spec-file>}"
@@ -22,4 +25,7 @@ fi
 BEFORE="$(yq '[.. | select(tag == "!!map" and has("oneOf"))] | length' "$SPEC")"
 yq -i '(.. | select(tag == "!!map" and has("oneOf") and ([.oneOf[] | has("$ref")] | any | not))) |= (del(.oneOf) | .type = "object")' "$SPEC"
 AFTER="$(yq '[.. | select(tag == "!!map" and has("oneOf"))] | length' "$SPEC")"
-echo "prepare-spec: removed $((BEFORE - AFTER)) inline oneOf ($AFTER remaining)" >&2
+ANY_BEFORE="$(yq '[.. | select(tag == "!!map" and has("anyOf"))] | length' "$SPEC")"
+yq -i '(.. | select(tag == "!!map" and has("anyOf") and ([.anyOf[] | has("$ref")] | any | not))) |= (.type = "object" | .properties = ([.anyOf[].properties] | .[] as $p ireduce ({}; . * $p)) | del(.anyOf))' "$SPEC"
+ANY_AFTER="$(yq '[.. | select(tag == "!!map" and has("anyOf"))] | length' "$SPEC")"
+echo "prepare-spec: replaced $((BEFORE - AFTER)) inline oneOf and $((ANY_BEFORE - ANY_AFTER)) inline anyOf ($AFTER and $ANY_AFTER remaining)" >&2
