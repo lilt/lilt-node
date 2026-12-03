@@ -6,8 +6,10 @@
 #
 # Problem: 4.3.1 turns an inline oneOf (no $ref) into an import of a model file it
 # never writes (e.g. `import OneOfintegerarray from './OneOfintegerarray'`), so
-# src/index.js fails to load. Fix: drop such inline oneOf keywords; the property then
-# has no type and is generated as a free-form Object, keeping its description/example.
+# src/index.js fails to load (an untyped schema fails the same way, as `AnyType`).
+# Fix: replace such an inline oneOf with `type: object`, which the JavaScript client
+# generates as a plain Object that passes any JSON value through unchanged. The
+# property keeps its description and example.
 # oneOf made of $refs is left alone (the generator handles those).
 set -euo pipefail
 
@@ -18,6 +20,6 @@ if ! command -v yq > /dev/null; then
 fi
 
 BEFORE="$(yq '[.. | select(tag == "!!map" and has("oneOf"))] | length' "$SPEC")"
-yq -i '(.. | select(tag == "!!map" and has("oneOf") and ([.oneOf[] | has("$ref")] | any | not))) |= del(.oneOf)' "$SPEC"
+yq -i '(.. | select(tag == "!!map" and has("oneOf") and ([.oneOf[] | has("$ref")] | any | not))) |= (del(.oneOf) | .type = "object")' "$SPEC"
 AFTER="$(yq '[.. | select(tag == "!!map" and has("oneOf"))] | length' "$SPEC")"
 echo "prepare-spec: removed $((BEFORE - AFTER)) inline oneOf ($AFTER remaining)" >&2
