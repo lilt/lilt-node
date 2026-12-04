@@ -1,0 +1,11 @@
+# Options for scripts/regenerate.sh. Taken from the deleted
+# .github/workflows/openapi.yml (git show e92b850^:.github/workflows/openapi.yml).
+# packageVersion is injected by scripts/regenerate.sh (-p packageVersion=...).
+gitUserId: lilt
+gitRepoId: lilt-node
+httpUserAgent: Lilt_Client_Library-Node
+skipValidateSpec: true
+additionalProperties:
+  projectName: lilt-node
+  usePromises: true
+  licenseName: "SEE LICENSE IN LICENSE.md"

@@ -1,4 +1,17 @@
-name: Mocha Tests
+name: Smoke tests (live staging)
+
+# The live mocha suites in workflow_tests/ call the staging API. They depend on
+# staging's state, so they run nightly and on demand, never as a PR gate.
+# PR gate: ci.yml. Release: publish.yml.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 env:
   API_HOST: ${{ vars.API_HOST }}
   API_KEY: ${{ secrets.API_KEY }}
@@ -8,20 +21,14 @@ env:
   DD_SERVICE: lilt-node
   DD_CIVISIBILITY_AGENTLESS_ENABLED: true
 
-on:
-  push:
-    branches: [ master, openapi-bindings ]
-  pull_request:
-    branches: [ master, openapi-bindings ]
-
 jobs:
-  build:
+  smoke:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
-      - name: 🔨 Setup Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           always-auth: true
@@ -34,11 +41,11 @@ jobs:
 
       - name: Install datadog tracing library
         run: npm install dd-trace --save
-      
+
       - name: Run build
         run: npm run build --if-present
-      
-      - name: Run Mocha tests
-        run: npm test
+
+      - name: Run live Mocha tests
+        run: npm run test:live
         env:
           NODE_OPTIONS: -r dd-trace/ci/init

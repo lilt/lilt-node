@@ -11,7 +11,10 @@
   "scripts": {
     "build": "babel src -d dist",
     "prepack": "npm run build",
-    "test": "mocha ./workflow_tests --require @babel/register --recursive --timeout 120000"
+    "test": "npm run test:unit && npm run test:contract",
+    "test:unit": "mocha ./unit_tests --require @babel/register --recursive --timeout 10000",
+    "test:contract": "mocha ./contract_tests --require @babel/register --require ./contract_tests/setup.js --recursive --timeout 30000",
+    "test:live": "mocha ./workflow_tests --require @babel/register --recursive --timeout 120000"
   },
   "browser": {
     "fs": false

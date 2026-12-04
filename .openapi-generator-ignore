@@ -21,3 +21,28 @@
 #docs/*.md
 # Then explicitly reverse the ignore rule for a single file:
 #!docs/README.md
+
+# ---- LILT: hand-maintained files, never overwritten by scripts/regenerate.sh ----
+# Build manifest and lockfile (publishing config, test scripts, pinned deps).
+# scripts/regenerate.sh bumps the version in package.json itself.
+package.json
+package-lock.json
+.babelrc
+.gitignore
+.travis.yml
+git_push.sh
+mocha.opts
+LICENSE.md
+_config.yml
+# Hand-written tests. test/ holds stubs once generated, now hand-owned.
+test/**
+unit_tests/**
+contract_tests/**
+workflow_tests/**
+# Pipeline and repo meta
+spec/**
+scripts/**
+templates/**
+.github/**
+AGENTS.md
+openapi-generator-config.yaml

@@ -1,0 +1,46 @@
+name: CI
+
+# Offline PR gate: build, unit tests, and contract tests against a Prism mock server
+# started from spec/openapi-bundled.yaml. No secrets, no network beyond localhost.
+# Live staging tests run from smoke.yml and are never a gate.
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Start the mock server
+        run: |
+          npx --yes @stoplight/prism-cli@5.14.2 mock spec/openapi-bundled.yaml -p 4010 > "$RUNNER_TEMP/prism.log" 2>&1 &
+          timeout 120 bash -c 'until curl -s -o /dev/null http://127.0.0.1:4010/v2/languages; do sleep 2; done'
+
+      - name: Contract tests
+        run: npm run test:contract
+
+      - name: Mock server log
+        if: failure()
+        run: cat "$RUNNER_TEMP/prism.log"
