@@ -5,8 +5,6 @@ name: Regenerate SDK
 # triggers publish.yml, which publishes the version in package.json if it has no tag.
 
 on:
-  schedule:
-    - cron: '17 6 * * 1-5' # weekdays, once a day
   workflow_dispatch:
     inputs:
       force:
